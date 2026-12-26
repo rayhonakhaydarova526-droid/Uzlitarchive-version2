@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Bilingual Archive v2" />
+  <title>The Bilingual Archive • v2.0</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root {
+      --bg-top: #F8F3EA;
+      --bg-bottom: #EDE3D3;
+      --card: rgba(255, 253, 249, 0.96);
+      --card-alt: #EFE5D5;
+      --text: #2A211B;
+      --muted: #76675B;
+      --accent: #8B5E34;
+      --accent-dark: #6E4724;
+      --gold: #C6A26B;
+      --success: #3B6E4C;
+      --error: #A83838;
+      --border: #DFD2BE;
+      --shadow: 0 10px 28px rgba(42, 33, 27, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
+      background: radial-gradient(circle at top right, #FCF9F2 0%, var(--bg-top) 45%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      padding-bottom: 92px;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 18px 20px 15px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      background: rgba(248, 243, 234, 0.88);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .version-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      padding: 2px 9px;
+      border-radius: 99px;
+      margin-bottom: 5px;
+    }
+
+    header h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--text);
+    }
+
+    header p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    .section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title {
+      font-family: Georgia, serif;
+      font-size: 18px;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .section-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .flashcard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .flashcard:active {
+      transform: scale(0.985);
+    }
+
+    .card-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--card-alt);
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+
+    .card-word {
+      font-family: Georgia, serif;
+      font-size: 23px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-pos {
+      font-style: italic;
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .card-hint {
+      font-size: 12px;
+      color: var(--accent);
+      margin-top: 10px;
+      font-weight: 500;
+    }
+
+    .card-back {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .flashcard.flipped .card-back {
+      display: block;
+    }
+
+    .flashcard.flipped .card-hint {
+      display: none;
+    }
+
+    .uz-def {
+      margin-top: 9px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .example-box {
+      margin-top: 10px;
+      padding: 9px 12px;
+      background: var(--bg-top);
+      border-left: 2.5px solid var(--gold);
+      border-radius: 8px;
+      font-size: 13px;
+      font-style: italic;
+      color: var(--text);
+    }
+
+    .quiz-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .quiz-progress {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .quiz-score-pill {
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--card-alt);
+      color: var(--text);
+      padding: 3px 10px;
+      border-radius: 99px;
+    }
+
+    .quiz-q {
+      font-family: Georgia, serif;
+      font-size: 17px;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .option-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: var(--bg-top);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: var(--text);
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn.correct {
+      background: #E6F2E8;
+      border-color: var(--success);
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .option-btn.wrong {
+      background: #F9E8E8;
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .quiz-exp {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--card-alt);
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .primary-btn {
+      display: inline-block;
+      width: 100%;
+      text-align: center;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+      color: #FFFDF9;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 14px;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(139, 94, 52, 0.22);
+    }
+
+    .input-group {
+      margin-bottom: 12px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--muted);
+    }
+
+    .input-group input,
+    .input-group textarea {
+      width: 100%;
+      background: var(--bg-top);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .input-group textarea {
+      min-height: 95px;
+      resize: vertical;
+    }
+
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 253, 249, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px 14px;
+      z-index: 20;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .nav-btn span.icon {
+      font-size: 19px;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="version-tag">Version 2.0 ✨</div>
+    <h1>The Bilingual Archive</h1>
+    <p>Exclusive Cards, Literary Vocab & Quiz 🇺🇿</p>
+  </header>
+
+  <div class="container">
+
+    <!-- 1. NEW UZBEK WORDS -->
+    <div id="sec-uzbek" class="section active">
+      <h2 class="section-title">Untranslatable Uzbek • Vol. 2 ✨</h2>
+      <p class="section-sub">5 new words not yet posted on the channel — tap to flip!</p>
+
+      <div class="flashcard" onclick="this.classList.toggle('flipped')">
+        <span class="card-badge">Exclusive #01</span>
+        <div class="card-word">Andisha <span class="card-pos">(n.)</span></div>
+        <div class="card-hint">Tap to reveal meaning →</div>
+        <div class="card-back">
+          <div>Thoughtful restraint and deep respect that stops you from hurting someone’s feelings or crossing a line, even when you have the right to speak up.</div>
+          <div class="uz-def">Birovning ko‘nglini og‘ritmaslik, hurmat saqlash va o‘zini tiya bilish fazilati.</div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="this.classList.toggle('flipped')">
+        <span class="card-badge">Exclusive #02</span>
+        <div class="card-word">Oqibat <span class="card-pos">(n.)</span></div>
+        <div class="card-hint">Tap to reveal meaning →</div>
+        <div class="card-back">
+          <div>Lasting loyalty, care, and staying connected with family and friends even when life gets busy or years pass.</div>
+          <div class="uz-def">Yaqinlar va do‘stlar bilan uzoq yillar davomida mehr-muhabbat va aloqani uzmaslik.</div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="this.classList.toggle('flipped')">
+        <span class="card-badge">Exclusive #03</span>
+        <div class="card-word">Oriyat <span class="card-pos">(n.)</span></div>
+        <div class="card-hint">Tap to reveal meaning →</div>
+        <div class="card-back">
+          <div>A quiet sense of inner dignity, self-respect, and honor that keeps you standing tall without arrogance.</div>
+          <div class="uz-def">Insonning o‘z qadr-qimmati, sha’ni va g‘ururini pok saqlash tuyg‘usi.</div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="this.classList.toggle('flipped')">
+        <span class="card-badge">Exclusive #04</span>
+        <div class="card-word">Shukrona <span class="card-pos">(n.)</span></div>
+        <div class="card-hint">Tap to reveal meaning →</div>
+        <div class="card-back">
+          <div>Peaceful, heartfelt gratitude for what you have right now — both the big blessings and the small quiet moments.</div>
+          <div class="uz-def">Bor ne’matlarga, bugungi tinch va yorug‘ kunlarga qalbdan minnatdor bo‘lish hissi.</div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="this.classList.toggle('flipped')">
+        <span class="card-badge">Exclusive #05</span>
+        <div class="card-word">Baraka <span class="card-pos">(n.)</span></div>
+        <div class="card-hint">Tap to reveal meaning →</div>
+        <div class="card-back">
+          <div>A quiet blessing that makes a little time, effort, or kindness feel abundant and enough for everyone.</div>
+          <div class="uz-def">Oz narsani ham ko‘p va yetarli qiladigan xayrli fayz va qut-baraka.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. IELTS & LITERARY VOCAB -->
+    <div id="sec-vocab" class="section">
+      <h2 class="section-title">Literary & IELTS Vocab 📚</h2>
+      <p class="section-sub">Beautiful English words with Uzbek meanings — tap to flip!</p>
+
+      <div class="flashcard" onclick="this.classList.toggle('flipped')">
+        <span class="card-badge">Band 8+ Vocab</span>
+        <div class="card-word">Ephemeral <span class="card-pos">(adj.)</span></div>
+        <div class="card-hint">Tap to reveal meaning →</div>
+        <div class="card-back">
+          <div>Lasting for a very short time; fleeting.</div>
+          <div class="uz-def">O‘tkinchi, juda qisqa vaqt davom etadigan.</div>
+          <div class="example-box">"Youth and spring blossoms are ephemeral, so cherish every moment."</div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="this.classList.toggle('flipped')">
+        <span class="card-badge">Band 8+ Vocab</span>
+        <div class="card-word">Serendipity <span class="card-pos">(n.)</span></div>
+        <div class="card-hint">Tap to reveal meaning →</div>
+        <div class="card-back">
+          <div>Finding something good or meaningful by happy accident when you weren’t looking for it.</div>
+          <div class="uz-def">Kutilmaganda yuz beradigan yoqimli tasodif va omad.</div>
+          <div class="example-box">"Discovering a favorite book in a quiet corner shop was pure serendipity."</div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="this.classList.toggle('flipped')">
+        <span class="card-badge">Band 8+ Vocab</span>
+        <div class="card-word">Resilience <span class="card-pos">(n.)</span></div>
+        <div class="card-hint">Tap to reveal meaning →</div>
+        <div class="card-back">
+          <div>The inner strength to recover quickly from difficulties and keep moving forward.</div>
+          <div class="uz-def">Qiyinchiliklardan keyin tez o‘zini tiklay olish, matonat.</div>
+          <div class="example-box">"Her quiet resilience helped her turn every setback into a lesson."</div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="this.classList.toggle('flipped')">
+        <span class="card-badge">Band 8+ Vocab</span>
+        <div class="card-word">Solitude <span class="card-pos">(n.)</span></div>
+        <div class="card-hint">Tap to reveal meaning →</div>
+        <div class="card-back">
+          <div>Peaceful, chosen aloneness where you feel calm and inspired (different from sad loneliness).</div>
+          <div class="uz-def">Inson o‘zi xohlab tanlagan sokin yolg‘izlik, xotirjamlik pallasi.</div>
+          <div class="example-box">"Writers often find their best ideas in early morning solitude."</div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="this.classList.toggle('flipped')">
+        <span class="card-badge">Band 8+ Vocab</span>
+        <div class="card-word">Eloquent <span class="card-pos">(adj.)</span></div>
+        <div class="card-hint">Tap to reveal meaning →</div>
+        <div class="card-back">
+          <div>Fluent, clear, and deeply moving in speaking or writing.</div>
+          <div class="uz-def">So‘zga chechan, fikrini ravon va ta’sirli ifoda eta oladigan.</div>
+          <div class="example-box">"He gave an eloquent speech about preserving native languages."</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. NEW QUIZ SECTION -->
+    <div id="sec-quiz" class="section">
+      <h2 class="section-title">New Proverb & Idiom Quiz 🧠</h2>
+      <p class="section-sub">6 brand-new questions — can you get 6/6?</p>
+
+      <div class="quiz-box" id="quiz-container">
+        <div class="quiz-top">
+          <div class="quiz-progress" id="q-progress">Question 1 of 6</div>
+          <div class="quiz-score-pill" id="q-score">Score: 0</div>
+        </div>
+        <div class="quiz-q" id="q-text"></div>
+        <div id="q-options"></div>
+        <div class="quiz-exp" id="q-exp"></div>
+        <button class="primary-btn" id="next-btn" style="display:none;" onclick="nextQuestion()">Next Question →</button>
+      </div>
+    </div>
+
+    <!-- 4. SUBMIT SECTION -->
+    <div id="sec-submit" class="section">
+      <h2 class="section-title">Contribute to the Archive 🤍</h2>
+      <p class="section-sub">Send a word, poem, or feedback directly to @uzlitinbox_bot</p>
+
+      <div class="quiz-box">
+        <div class="input-group">
+          <label>Category (Bo‘lim)</label>
+          <input type="text" id="sub-cat" placeholder="e.g. New Uzbek Word / Poem / App Idea" />
+        </div>
+        <div class="input-group">
+          <label>Your Message (Matn)</label>
+          <textarea id="sub-text" placeholder="Write your word, poem, or message here..."></textarea>
+        </div>
+        <button class="primary-btn" onclick="sendToBot()">Send to @uzlitinbox_bot ✈️</button>
+        <a href="https://t.me" target="_blank" class="primary-btn" style="background: var(--card-alt); color: var(--text); box-shadow: none; margin-top: 10px;">Back to Channel (@uzlitarchive)</a>
+        <a href="https://t.me" class="primary-btn" style="background: transparent; border: 1px solid var(--border); color: var(--muted); box-shadow: none; margin-top: 8px; font-size: 13px;">Open Version 1.0</a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav>
+    <button class="nav-btn active" onclick="switchTab('uzbek', this)">
+      <span class="icon">🇺🇿</span>
+      <span>Uzbek Words</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('vocab', this)">
+      <span class="icon">📚</span>
+      <span>IELTS Vocab</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('quiz', this)">
+      <span class="icon">🧠</span>
+      <span>New Quiz</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('submit', this)">
+      <span class="icon">✍️</span>
+      <span>Submit</span>
+    </button>
+  </nav>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('sec-' + tab).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    const questions = [
+      {
+        q: 'What is the natural English version of "Qars ikki qo‘ldan chiqadi"?',
+        options: ['It takes two to tango', 'Two heads are better than one', 'A bird in the hand is worth two'],
+        answer: 0,
+        exp: '"It takes two to tango" means both sides are responsible for a situation or agreement.'
+      },
+      {
+        q: 'How do English speakers say "Vaqt — oliy hakam"?',
+        options: ['Time flies when you are having fun', 'Time will tell', 'Better late than never'],
+        answer: 1,
+        exp: '"Time will tell" means only the future will reveal the true outcome.'
+      },
+      {
+        q: 'Which English idiom matches "Ko‘zdan yiroq — ko‘ngildan yiroq"?',
+        options: ['Out of sight, out of mind', 'Absence makes the heart grow fonder', 'Look before you leap'],
+        answer: 0,
+        exp: 'Almost identical in both languages: "Out of sight, out of mind".'
+      },
+      {
+        q: 'What does "Don’t judge a book by its cover" mean in Uzbek?',
+        options: ['Kitobni muqovasidan o‘qima', 'Tashqi ko‘rinishiga qarab baho berma', 'Ilm — tuganmas xazina'],
+        answer: 1,
+        exp: 'It reminds us not to judge someone’s character or value just by how they look outside.'
+      },
+      {
+        q: 'Which English proverb matches "Mehnatning tagi — rohat"?',
+        options: ['No pain, no gain', 'Easy come, easy go', 'Practice makes perfect'],
+        answer: 0,
+        exp: '"No pain, no gain" captures the idea that real comfort and success require hard work first.'
+      },
+      {
+        q: 'How do you say "Til — dil kaliti" naturally in English?',
+        options: ['Words are the key to the heart', 'Silence is golden', 'Actions speak louder than words'],
+        answer: 0,
+        exp: 'Kind, thoughtful words open people’s hearts in every culture.'
+      }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+    let answered = false;
+
+    function renderQuestion() {
+      answered = false;
+      const qData = questions[currentQ];
+      document.getElementById('q-progress').innerText = `Question ${currentQ + 1} of ${questions.length}`;
+      document.getElementById('q-score').innerText = `Score: ${score}`;
+      document.getElementById('q-text').innerText = qData.q;
+      document.getElementById('q-exp').style.display = 'none';
+      document.getElementById('next-btn').style.display = 'none';
+
+      const optDiv = document.getElementById('q-options');
+      optDiv.innerHTML = '';
+      qData.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerText = opt;
+        btn.onclick = () => checkAnswer(idx, btn);
+        optDiv.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(idx, btn) {
+      if (answered) return;
+      answered = true;
+      const qData = questions[currentQ];
+      const buttons = document.querySelectorAll('.option-btn');
+
+      if (idx === qData.answer) {
+        btn.classList.add('correct');
+        score++;
+        document.getElementById('q-score').innerText = `Score: ${score}`;
+      } else {
+        btn.classList.add('wrong');
+        buttons[qData.answer].classList.add('correct');
+      }
+
+      const expDiv = document.getElementById('q-exp');
+      expDiv.innerText = qData.exp;
+      expDiv.style.display = 'block';
+
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.innerText = currentQ < questions.length - 1 ? 'Next Question →' : 'See Final Score 🏆';
+      nextBtn.style.display = 'block';
+    }
+
+    function nextQuestion() {
+      currentQ++;
+      if (currentQ < questions.length) {
+        renderQuestion();
+      } else {
+        document.getElementById('quiz-container').innerHTML = `
+          <div style="text-align:center; padding: 14px 4px;">
+            <div style="font-size: 40px; margin-bottom: 8px;">🏆</div>
+            <h3 style="font-family: Georgia, serif; font-size: 20px; margin-bottom: 6px;">You scored ${score} out of ${questions.length}!</h3>
+            <p style="font-size: 13.5px; color: var(--muted); margin-bottom: 16px;">Screenshot your score and share it in our channel comments! 🤍</p>
+            <button class="primary-btn" onclick="restartQuiz()">Play Again 🔄</button>
+          </div>
+        `;
+      }
+    }
+
+    function restartQuiz() {
+      currentQ = 0;
+      score = 0;
+      document.getElementById('quiz-container').innerHTML = `
+        <div class="quiz-top">
+          <div class="quiz-progress" id="q-progress"></div>
+          <div class="quiz-score-pill" id="q-score"></div>
+        </div>
+        <div class="quiz-q" id="q-text"></div>
+        <div id="q-options"></div>
+        <div class="quiz-exp" id="q-exp"></div>
+        <button class="primary-btn" id="next-btn" style="display:none;" onclick="nextQuestion()"></button>
+      `;
+      renderQuestion();
+    }
+
+    function sendToBot() {
+      const cat = document.getElementById('sub-cat').value.trim();
+      const txt = document.getElementById('sub-text').value.trim();
+      if (!txt) {
+        alert('Please write your word, poem, or idea first! 🤍');
+        return;
+      }
+      const message = encodeURIComponent(`Category: ${cat || 'App Submission'}\n\n${txt}`);
+      const botUser = 'uzlitinbox_bot';
+      window.open('https://t.me' + botUser + '?text=' + message, '_blank');
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
